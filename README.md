@@ -39,7 +39,8 @@ E-waste is picked before other objects.
 | `ai_engine.py` | YOLOv8 detection, classification and pixel-to-cm conversion |
 | `arduino_link.py` | Serial communication with the Arduino |
 | `camera_stream.py` | Camera helper class (not currently used by `main.py`) |
-| `arduino_servo/arduino_servo.ino` | Arduino firmware for the arm |
+| `arduino_servo/arduino_servo.ino` | Arduino firmware for the arm, used with `main.py` |
+| `btp_arm_movement/btp_arm_movement.ino` | Standalone arm movement demo: common bin, sensor bin, then three destination bins |
 
 ## Hardware
 
@@ -72,10 +73,31 @@ Press `q` in the video window to quit. If the Arduino is not on `/dev/ttyACM0`, 
 
 **Calibration:** `PPCM` (pixels per centimetre) in `ai_engine.py` is 15.0. Recalibrate it if the camera height changes.
 
+## Arm movement demo
+
+`btp_arm_movement/btp_arm_movement.ino` runs on the Arduino alone, without the Raspberry Pi or `main.py`. It starts as soon as the board powers up and runs once:
+
+1. Pick an object from the common bin.
+2. Place it in the sensor bin, wait 10 seconds, and pick it up again.
+3. Drop it in a destination bin and return to the common bin.
+4. Repeat for the second and third destination bins.
+
+The positions and bin order are fixed in the sketch. It does not read the camera or the sensors.
+
+**Check the wiring before uploading.** This sketch uses a different channel layout from `arduino_servo.ino`, and 50 Hz instead of 60 Hz:
+
+| PCA9685 channel | Use in this demo | PWM values |
+|---|---|---|
+| 0 | Base rotation | 530 (common), 420 (sensor), 310, 200, 90 (destinations) |
+| 1 | Held fixed | 90 |
+| 2 | Arm down/up | 250 (down), 180 (up) |
+| 3 | Gripper | 90 (open), 200 (closed) |
+| 4 | Held fixed | 200 |
+
 ## Scope of this code
 
 - It uses the standard `yolov8n.pt` model. Cell phones, laptops, keyboards, mice and remotes count as e-waste; every other detected object counts as non-e-waste. The project's custom-trained model is not included.
-- It sorts into two bins. The full project design also uses an inductive metal sensor and a moisture sensor to separate e-waste, dry waste and wet waste; that sensor code is not included.
+- `main.py` with `arduino_servo.ino` sorts into two bins. The full project design also uses an inductive metal sensor and a moisture sensor to separate e-waste, dry waste and wet waste; that sensor code is not included.
 
 ## Limitations
 
