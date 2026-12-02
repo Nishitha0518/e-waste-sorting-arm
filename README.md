@@ -1,8 +1,7 @@
 # Smart Waste Management Machine with Multi-Object Segregation
+A smart waste management system that uses a camera and sensors to identify and detect waste objects, followed by a robotic arm that picks them up and places them into their respective bins, enabling automated waste segregation.
 
-A robotic arm that finds waste objects with a camera, classifies them as e-waste or non-e-waste using YOLOv8, and places them in the matching bin.
-
-Group project, Department of Electronics Engineering, IIT (BHU) Varanasi.
+Group Project | Department of Electronics Engineering, IIT (BHU), Varanasi.
 
 ## Photos
 
