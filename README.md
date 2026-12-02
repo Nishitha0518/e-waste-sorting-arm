@@ -20,7 +20,30 @@ Group project, Department of Electronics Engineering, IIT (BHU) Varanasi.
 
 <img src="images/arm-top-view.jpeg" alt="Arm seen from above with the PCA9685 servo driver and Arduino Uno" width="48%">
 
-## How it works
+## Main sketch: arm movement
+
+`btp_arm_movement/btp_arm_movement.ino` is the main Arduino sketch. It runs on the Arduino alone, without the Raspberry Pi or `main.py`. It starts as soon as the board powers up and runs once:
+
+1. Pick an object from the common bin.
+2. Place it in the sensor bin, wait 10 seconds, and pick it up again.
+3. Drop it in a destination bin and return to the common bin.
+4. Repeat for the second and third destination bins.
+
+The positions and bin order are fixed in the sketch. It does not read the camera or the sensors, and it does not respond to `main.py`.
+
+**Check the wiring before uploading.** This sketch uses a different channel layout from `arduino_servo.ino`, and 50 Hz instead of 60 Hz:
+
+| PCA9685 channel | Use in this sketch | PWM values |
+|---|---|---|
+| 0 | Base rotation | 530 (common), 420 (sensor), 310, 200, 90 (destinations) |
+| 1 | Held fixed | 90 |
+| 2 | Arm down/up | 250 (down), 180 (up) |
+| 3 | Gripper | 90 (open), 200 (closed) |
+| 4 | Held fixed | 200 |
+
+## Camera-based sorting
+
+This mode uses `main.py` with `arduino_servo/arduino_servo.ino` instead of the main sketch.
 
 1. A camera above the workspace captures 640x480 frames.
 2. A Raspberry Pi runs YOLOv8 and finds each object's centre.
@@ -35,12 +58,12 @@ E-waste is picked before other objects.
 
 | File | Purpose |
 |---|---|
+| `btp_arm_movement/btp_arm_movement.ino` | **Main Arduino sketch:** moves objects from the common bin to the sensor bin, then to three destination bins |
 | `main.py` | Main loop: camera, detection, display and arm control |
 | `ai_engine.py` | YOLOv8 detection, classification and pixel-to-cm conversion |
 | `arduino_link.py` | Serial communication with the Arduino |
 | `camera_stream.py` | Camera helper class (not currently used by `main.py`) |
-| `arduino_servo/arduino_servo.ino` | Arduino firmware for the arm, used with `main.py` |
-| `btp_arm_movement/btp_arm_movement.ino` | Standalone arm movement demo: common bin, sensor bin, then three destination bins |
+| `arduino_servo/arduino_servo.ino` | Alternative Arduino sketch, needed for camera-based sorting with `main.py` |
 
 ## Hardware
 
@@ -48,6 +71,8 @@ E-waste is picked before other objects.
 - Arduino Uno
 - PCA9685 16-channel PWM servo driver
 - 6-DOF robotic arm with six DS3115 servos
+
+Channels for `arduino_servo.ino` (the main sketch has its own table above):
 
 | PCA9685 channel | Joint | Home PWM |
 |---|---|---|
@@ -60,9 +85,9 @@ E-waste is picked before other objects.
 
 ## Setup
 
-**Arduino:** install the *Adafruit PWM Servo Driver* library in the Arduino IDE, then upload `arduino_servo/arduino_servo.ino`.
+**Arduino:** install the *Adafruit PWM Servo Driver* library in the Arduino IDE, then upload `btp_arm_movement/btp_arm_movement.ino`. The arm starts moving as soon as the sketch runs, so keep clear of it. For camera-based sorting, upload `arduino_servo/arduino_servo.ino` instead.
 
-**Raspberry Pi:**
+**Raspberry Pi (camera-based sorting only):**
 
 ```bash
 pip install ultralytics opencv-python pyserial
@@ -72,27 +97,6 @@ python main.py
 Press `q` in the video window to quit. If the Arduino is not on `/dev/ttyACM0`, change the port in `main.py`.
 
 **Calibration:** `PPCM` (pixels per centimetre) in `ai_engine.py` is 15.0. Recalibrate it if the camera height changes.
-
-## Arm movement demo
-
-`btp_arm_movement/btp_arm_movement.ino` runs on the Arduino alone, without the Raspberry Pi or `main.py`. It starts as soon as the board powers up and runs once:
-
-1. Pick an object from the common bin.
-2. Place it in the sensor bin, wait 10 seconds, and pick it up again.
-3. Drop it in a destination bin and return to the common bin.
-4. Repeat for the second and third destination bins.
-
-The positions and bin order are fixed in the sketch. It does not read the camera or the sensors.
-
-**Check the wiring before uploading.** This sketch uses a different channel layout from `arduino_servo.ino`, and 50 Hz instead of 60 Hz:
-
-| PCA9685 channel | Use in this demo | PWM values |
-|---|---|---|
-| 0 | Base rotation | 530 (common), 420 (sensor), 310, 200, 90 (destinations) |
-| 1 | Held fixed | 90 |
-| 2 | Arm down/up | 250 (down), 180 (up) |
-| 3 | Gripper | 90 (open), 200 (closed) |
-| 4 | Held fixed | 200 |
 
 ## Scope of this code
 
