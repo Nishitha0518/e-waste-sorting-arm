@@ -4,6 +4,22 @@ A robotic arm that finds waste objects with a camera, classifies them as e-waste
 
 Group project, Department of Electronics Engineering, IIT (BHU) Varanasi.
 
+## Photos
+
+**Complete setup:** arm, overhead camera, and the wet, dry, e-waste and sensor bins
+
+<img src="images/setup-side-view.jpeg" alt="Robotic arm on a lab table with an overhead camera and four labelled bins" width="48%"> <img src="images/setup-top-view.jpeg" alt="Top view of the Raspberry Pi, Arduino boards, robotic arm, sensors and bins" width="48%">
+
+**Sensor bin:** metal (inductive proximity) and moisture sensors
+
+<img src="images/sensor-bin.jpeg" alt="Sensor bin holding the metal and moisture sensors, with the arm and bins behind it" width="70%">
+
+**Pick-and-place test with crumpled paper**
+
+<img src="images/arm-approach.jpeg" alt="Open gripper above a ball of crumpled paper" width="32%"> <img src="images/arm-grip.jpeg" alt="Gripper closed around the paper ball" width="32%"> <img src="images/arm-lift.jpeg" alt="Arm holding the paper ball above the table" width="32%">
+
+<img src="images/arm-top-view.jpeg" alt="Arm seen from above with the PCA9685 servo driver and Arduino Uno" width="48%">
+
 ## How it works
 
 1. A camera above the workspace captures 640x480 frames.
